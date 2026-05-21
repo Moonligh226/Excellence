@@ -13,9 +13,9 @@ import { useState } from "react";
 import API from "../services/api";
 import "../Excellence.css";
 
-/* ─────────────────────────────────────────────
+/*
    ÉTAPES  (type de prix et paiement supprimés)
-───────────────────────────────────────────── */
+ */
 const steps = [
   { label: "Identité",       icon: <Person />      },
   { label: "Identification", icon: <Badge />        },
@@ -44,12 +44,13 @@ const volets = [
   "Lettres, sciences humaines, sociales et gouvernances",
 ];
 
-/* ─────────────────────────────────────────────
+/*
    COMPOSANT PRINCIPAL
-───────────────────────────────────────────── */
+ */
 export default function StepFormExcellence({ open, setOpen, onSuccess }) {
   const [activeStep, setActiveStep] = useState(0);
   const [loading,    setLoading]    = useState(false);
+  const [isEditing,  setIsEditing]  = useState(false); // true quand on revient du récap via "Modifier"
 
   /* ── État principal du formulaire ── */
   const [formData, setFormData] = useState({
@@ -62,21 +63,21 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
     diplomes: [], certifications: [], experiences: [],
   });
 
-  /* ── État publications ── */
+  /*  État publications  */
   const [publications,            setPublications]            = useState([]);
   const [openPublicationsDialog,  setOpenPublicationsDialog]  = useState(false);
   const [currentPublication,      setCurrentPublication]      = useState({ libelle: "", url: "", annee: "" });
 
-  /* ── État dialog formation ── */
+  /* État dialog formation */
   const [openFormationDialog, setOpenFormationDialog] = useState(false);
   const [formationType,       setFormationType]       = useState("");
   const [currentFormation,    setCurrentFormation]    = useState({
     intitule: "", dateDebut: "", dateFin: "", lieu: "", details: "", fichier: null,
   });
 
-  /* ════════════════════════════════════
-     HANDLERS GÉNÉRIQUES
-  ════════════════════════════════════ */
+  /*
+     HANDLERS GÉNÉRALES
+  */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -99,9 +100,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
     setFormData(prev => ({ ...prev, [name]: null }));
   };
 
-  /* ════════════════════════════════════
-     HANDLERS FORMATION
-  ════════════════════════════════════ */
+  /*
+     HANDLE FORMATION
+   */
   const handleFormationChange = (e) => {
     const { name, value } = e.target;
     setCurrentFormation(prev => ({ ...prev, [name]: value }));
@@ -133,9 +134,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
     setFormData(prev => ({ ...prev, [key]: prev[key].filter(item => item.id !== id) }));
   };
 
-  /* ════════════════════════════════════
-     HANDLERS PUBLICATIONS
-  ════════════════════════════════════ */
+  /*
+     HANDLE PUBLICATIONS
+  */
   const handlePublicationChange = (e) => {
     const { name, value } = e.target;
     setCurrentPublication(prev => ({ ...prev, [name]: value }));
@@ -149,9 +150,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
 
   const removePublication = (id) => setPublications(prev => prev.filter(p => p.id !== id));
 
-  /* ════════════════════════════════════
+  /*
      VALIDATION PAR ÉTAPE
-  ════════════════════════════════════ */
+   */
   const validateStep = () => {
     if (activeStep === 0) {
       if (!formData.nom || !formData.prenom || !formData.email) {
@@ -181,7 +182,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
     if (activeStep === 4) {
       /* Fichiers obligatoires */
       const required = [
-        { key: "quittance",            label: "Quittance de paiement" },
+
         { key: "ficheCandidatureSignee", label: "Fiche de candidature signée" },
         { key: "fiche",                label: "Photocopie pièce d'identité" },
         { key: "lettreSoutien",        label: "Lettre de soutien institution" },
@@ -203,9 +204,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
   const next = () => { if (validateStep()) setActiveStep(prev => prev + 1); };
   const back = () => setActiveStep(prev => prev - 1);
 
-  /* ════════════════════════════════════
+  /*
      SOUMISSION
-  ════════════════════════════════════ */
+  */
   const submitDossier = async () => {
     setLoading(true);
     try {
@@ -263,7 +264,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
         await API.post("/formations", ffd, { headers: { "Content-Type": "multipart/form-data" } });
       }
 
-      alert("Dossier soumis avec succès ! Rendez-vous dans 'Mes Candidatures' pour effectuer le paiement.");
+      alert("Dossier soumis avec succès ! Allez dans 'Mes Candidatures' pour effectuer le paiement.");
       handleClose();
       if (onSuccess) onSuccess();
     } catch (e) {
@@ -290,9 +291,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
     setPublications([]);
   };
 
-  /* ════════════════════════════════════
+  /*
      COMPOSANT UPLOAD (avec bouton suppr.)
-  ════════════════════════════════════ */
+   */
   const FileUploadField = ({ name, label, required = false, accept = ".pdf,.jpg,.jpeg,.png" }) => (
     <Box
       sx={{
@@ -309,7 +310,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
       </Typography>
 
       {formData[name] ? (
-        /* Fichier déjà choisi → nom + bouton supprimer */
+        /* Fichier déjà choisi -- nom + bouton supprimer */
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, flexWrap: "wrap" }}>
           <Typography variant="caption" sx={{ color: "#28a745", fontWeight: 600 }}>
             ✓ {formData[name].name}
@@ -324,7 +325,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           </IconButton>
         </Box>
       ) : (
-        /* Pas encore de fichier → bouton upload */
+        /* Pas encore de fichier -- bouton upload */
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
           <Button
             variant="outlined"
@@ -343,9 +344,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
     </Box>
   );
 
-  /* ════════════════════════════════════
+  /*
      RENDU
-  ════════════════════════════════════ */
+  */
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="lg" className="form-excellence">
       <Box sx={{ p: 4 }}>
@@ -353,7 +354,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           Prix d'Excellence de la Recherche Scientifique
         </Typography>
 
-        {/* ── Stepper ── */}
+        {/* Stepper */}
         <Stepper activeStep={activeStep} sx={{ mb: 4 }} alternativeLabel>
           {steps.map((s, index) => (
             <Step key={s.label} completed={index < activeStep}>
@@ -391,9 +392,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           ))}
         </Stepper>
 
-        {/* ══════════════════════════════
+        {/*
             ÉTAPE 1 – Identité
-        ══════════════════════════════ */}
+         */}
         {activeStep === 0 && (
           <Box className="fade-in">
             <Typography variant="h6" sx={{ mb: 2, color: "#1a5f3f" }}>Informations personnelles</Typography>
@@ -428,9 +429,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           </Box>
         )}
 
-        {/* ══════════════════════════════
+        {/*
             ÉTAPE 2 – Identification
-        ══════════════════════════════ */}
+        */}
         {activeStep === 1 && (
           <Box className="fade-in">
             <Typography variant="h6" sx={{ mb: 2, color: "#1a5f3f" }}>Pièce d'identité</Typography>
@@ -453,9 +454,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           </Box>
         )}
 
-        {/* ══════════════════════════════
+        {/*
             ÉTAPE 3 – Candidature  (ex-étape 4, type de prix supprimé)
-        ══════════════════════════════ */}
+        */}
         {activeStep === 2 && (
           <Box className="fade-in">
             <Typography variant="h6" sx={{ mb: 2, color: "#1a5f3f" }}>Détails de la candidature</Typography>
@@ -479,9 +480,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           </Box>
         )}
 
-        {/* ══════════════════════════════
+        {/*
             ÉTAPE 4 – Documents écrits
-        ══════════════════════════════ */}
+         */}
         {activeStep === 3 && (
           <Box className="fade-in">
             <Typography variant="h6" sx={{ mb: 2, color: "#1a5f3f" }}>Documents écrits</Typography>
@@ -494,7 +495,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
                 helperText={`${formData.resume.split(" ").filter(w => w).length} / 500 mots`}
               />
               <TextField
-                label="Lettre de motivation"
+                label="Motivation"
                 name="lettreMotivation" fullWidth multiline rows={4}
                 value={formData.lettreMotivation} onChange={handleChange}
               />
@@ -560,9 +561,9 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           </Box>
         )}
 
-        {/* ══════════════════════════════
+        {/*
             ÉTAPE 5 – Pièces jointes
-        ══════════════════════════════ */}
+         */}
         {activeStep === 4 && (
           <Box className="fade-in">
             <Typography variant="h6" sx={{ mb: 2, color: "#1a5f3f" }}>Pièces jointes requises</Typography>
@@ -571,7 +572,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
             </Alert>
             <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 2 }}>
               {/* Obligatoires */}
-              <FileUploadField name="quittance"              label="Quittance de paiement"          required />
+
               <FileUploadField name="ficheCandidatureSignee" label="Fiche de candidature signée"     required />
               <FileUploadField name="fiche"                  label="Photocopie pièce d'identité"     required />
               <FileUploadField name="formulaireMinistre"     label="Formulaire adressé au Ministre"  required />
@@ -605,7 +606,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
                   onClick={() => setOpenPublicationsDialog(true)}
                   sx={{ color: "#1a5f3f", borderColor: "#1a5f3f" }}
                 >
-                  📰 Gérer les publications ({publications.length})
+                   Gérer les publications ({publications.length})
                 </Button>
                 {publications.length > 0 && (
                   <Typography variant="caption" sx={{ color: "#28a745" }}>
@@ -617,16 +618,16 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
           </Box>
         )}
 
-        {/* ══════════════════════════════
+        {/*
             ÉTAPE 6 – Récapitulatif complet
-        ══════════════════════════════ */}
+         */}
         {activeStep === 5 && (
           <Box className="fade-in">
             <Typography variant="h6" sx={{ mb: 2, color: "#1a5f3f" }}>Récapitulatif de votre candidature</Typography>
             <Box sx={{ bgcolor: "#f8f9fa", p: 3, borderRadius: 2 }}>
 
               {/* Identité */}
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1, color: "#1a5f3f" }}>👤 Informations personnelles</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1, color: "#1a5f3f" }}> Informations personnelles</Typography>
               <Typography>Nom : {formData.nom} {formData.prenom}</Typography>
               <Typography>Sexe : {formData.sexe === "M" ? "Masculin" : formData.sexe === "F" ? "Féminin" : "-"}</Typography>
               <Typography>Date de naissance : {formData.dateNaissance || "-"}</Typography>
@@ -642,7 +643,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
               <Typography>Date d'expiration : {formData.dateExpiration || "-"}</Typography>
 
               {/* Candidature */}
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}>📚 Candidature</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}> Candidature</Typography>
               <Typography>Type : {formData.typeCandidature || "-"}</Typography>
               <Typography>Domaine : {formData.domaine}</Typography>
               <Typography>Volet : {formData.volet}</Typography>
@@ -650,18 +651,18 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
               <Typography>Date de publication : {formData.datePublication || "-"}</Typography>
 
               {/* Documents écrits */}
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}>📝 Documents écrits</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}> Documents écrits</Typography>
               <Typography>Résumé : {formData.resume ? `${formData.resume.split(" ").filter(w => w).length} mot(s)` : "-"}</Typography>
               <Typography>Lettre de motivation : {formData.lettreMotivation ? "Rédigée" : "-"}</Typography>
 
               {/* Formations */}
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}>🎓 Formations & Expériences</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}> Formations & Expériences</Typography>
 
               <Typography variant="body2" sx={{ fontWeight: 600 }}>Diplômes ({formData.diplomes.length}) :</Typography>
               {formData.diplomes.length > 0
                 ? formData.diplomes.map(d => (
                     <Typography key={d.id} variant="body2" sx={{ ml: 2 }}>
-                      📜 {d.intitule} – {d.lieu || "-"} ({d.dateDebut || "?"} → {d.dateFin || "?"})
+                       {d.intitule} – {d.lieu || "-"} ({d.dateDebut || "?"} → {d.dateFin || "?"})
                     </Typography>
                   ))
                 : <Typography variant="body2" sx={{ ml: 2, color: "#999" }}>Aucun</Typography>}
@@ -670,7 +671,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
               {formData.certifications.length > 0
                 ? formData.certifications.map(c => (
                     <Typography key={c.id} variant="body2" sx={{ ml: 2 }}>
-                      🏅 {c.intitule} – {c.lieu || "-"} ({c.dateDebut || "?"} → {c.dateFin || "?"})
+                       {c.intitule} – {c.lieu || "-"} ({c.dateDebut || "?"} → {c.dateFin || "?"})
                     </Typography>
                   ))
                 : <Typography variant="body2" sx={{ ml: 2, color: "#999" }}>Aucune</Typography>}
@@ -679,7 +680,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
               {formData.experiences.length > 0
                 ? formData.experiences.map(e => (
                     <Typography key={e.id} variant="body2" sx={{ ml: 2 }}>
-                      💼 {e.intitule} – {e.lieu || "-"} ({e.dateDebut || "?"} → {e.dateFin || "?"})
+                       {e.intitule} – {e.lieu || "-"} ({e.dateDebut || "?"} → {e.dateFin || "?"})
                     </Typography>
                   ))
                 : <Typography variant="body2" sx={{ ml: 2, color: "#999" }}>Aucune</Typography>}
@@ -687,7 +688,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
               {/* Pièces jointes */}
               <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}>📎 Pièces jointes</Typography>
               {[
-                { key: "quittance",              label: "Quittance de paiement",          required: true  },
+
                 { key: "ficheCandidatureSignee", label: "Fiche de candidature signée",     required: true  },
                 { key: "fiche",                  label: "Photocopie pièce d'identité",     required: true  },
                 { key: "formulaireMinistre",     label: "Formulaire adressé au Ministre",  required: true  },
@@ -709,7 +710,7 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
               {publications.length > 0 && (
                 <>
                   <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 2, mb: 1, color: "#1a5f3f" }}>
-                    📰 Publications ({publications.length})
+                     Publications ({publications.length})
                   </Typography>
                   {publications.map(p => (
                     <Typography key={p.id} variant="body2" sx={{ ml: 2 }}>
@@ -719,38 +720,69 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
                 </>
               )}
 
-              {/* Bouton Modifier → retour étape 1 SANS effacer les données */}
-              <Button
-                variant="outlined"
-                onClick={() => setActiveStep(0)}
-                sx={{ mt: 3, color: "#1a5f3f", borderColor: "#1a5f3f" }}
-              >
-                ✏️ Modifier
-              </Button>
-            </Box>
-          </Box>
-        )}
+              {/* Bouton Modifier → active le mode édition et retourne à l'étape 1 */}
+                            <Button
+                              variant="outlined"
+                              onClick={() => { setIsEditing(true); setActiveStep(0); }}
+                              sx={{ mt: 3, color: "#1a5f3f", borderColor: "#1a5f3f" }}
+                            >
+                              ✏️ Modifier
+                            </Button>
+                          </Box>
+                        </Box>
+                      )}
 
-        {/* ── Boutons navigation ── */}
-        <Box sx={{ display: "flex", justifyContent: "space-between", mt: 4 }}>
-          <Button disabled={activeStep === 0} onClick={back} sx={{ minWidth: 120 }}>
-            Retour
-          </Button>
-          <Button
-            variant="contained"
-            onClick={activeStep === 5 ? submitDossier : next}
-            disabled={loading}
-            className="btn-excellence"
-            sx={{ minWidth: 120 }}
-          >
-            {loading ? "Chargement…" : activeStep === 5 ? "Soumettre" : "Suivant"}
-          </Button>
-        </Box>
-      </Box>
+                      {/* ── Boutons navigation ── */}
+                      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 4, gap: 1 }}>
 
-      {/* ══════════════════════════════
-          DIALOG – Ajouter une formation
-      ══════════════════════════════ */}
+                        {/* Retour (désactivé à l'étape 1) */}
+                        <Button disabled={activeStep === 0} onClick={back} sx={{ minWidth: 100 }}>
+                          Retour
+                        </Button>
+
+                        {/* Raccourci "Retour au récapitulatif" visible uniquement en mode édition */}
+                        {isEditing && activeStep < 5 && (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            onClick={() => setActiveStep(5)}
+                            sx={{ color: "#1a5f3f", borderColor: "#1a5f3f", fontSize: 12, whiteSpace: "nowrap" }}
+                          >
+                            ↩ Retour au récapitulatif
+                          </Button>
+                        )}
+
+                        {/* Bouton principal :
+                            - étape 1-5 normale      → "Suivant"
+                            - étape 6 mode normal    → "Soumettre" (appelle submitDossier)
+                            - étape 6 mode édition   → "Confirmer" (reste sur le récap, ne resoumet PAS)
+                        */}
+                        <Button
+                          variant="contained"
+                          onClick={
+                            activeStep === 5
+                              ? isEditing
+                                ? () => setIsEditing(false)   // mode édition : on confirme sans resoumettre
+                                : submitDossier               // mode normal  : on soumet le dossier
+                              : next
+                          }
+                          disabled={loading}
+                          className="btn-excellence"
+                          sx={{ minWidth: 120 }}
+                        >
+                          {loading
+                            ? "Chargement…"
+                            : activeStep === 5
+                              ? isEditing ? "✅ Confirmer les modifications" : "Soumettre"
+                              : "Suivant"}
+                        </Button>
+                      </Box>
+                    </Box>
+
+
+      {/*
+          pop-up – Ajouter une formation
+     */}
       <Dialog open={openFormationDialog} onClose={() => setOpenFormationDialog(false)} maxWidth="sm" fullWidth>
         <Box sx={{ p: 3 }}>
           <Typography variant="h6" sx={{ mb: 3, color: "#1a5f3f" }}>
@@ -774,12 +806,12 @@ export default function StepFormExcellence({ open, setOpen, onSuccess }) {
         </Box>
       </Dialog>
 
-      {/* ══════════════════════════════
-          DIALOG – Liste des publications
-      ══════════════════════════════ */}
+      {/*
+          pop-up – Liste des publications
+       */}
       <Dialog open={openPublicationsDialog} onClose={() => setOpenPublicationsDialog(false)} maxWidth="md" fullWidth>
         <Box sx={{ p: 3 }}>
-          <Typography variant="h6" sx={{ mb: 3, color: "#1a5f3f" }}>📰 Liste des publications</Typography>
+          <Typography variant="h6" sx={{ mb: 3, color: "#1a5f3f" }}> Liste des publications</Typography>
 
           {/* Formulaire d'ajout */}
           <Box sx={{ p: 2, bgcolor: "#f8f9fa", borderRadius: 2, mb: 3 }}>

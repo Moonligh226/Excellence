@@ -27,7 +27,7 @@ export default function HomeExcellence() {
       <Box className="hero-section">
         <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
           <Typography variant="h2" sx={{ fontWeight: 800, mb: 2, textShadow: '2px 2px 4px rgba(0,0,0,0.3)' }}>
-            🇧🇫 Prix d'Excellence de la Recherche Scientifique
+             Prix d'Excellence de la Recherche Scientifique
           </Typography>
           <Typography variant="h5" sx={{ mb: 3, opacity: 0.95 }}>
             Valoriser l'excellence et l'innovation scientifique au Burkina Faso
@@ -113,7 +113,7 @@ export default function HomeExcellence() {
               <Card className="card-excellence" sx={{ height: '100%', background: 'linear-gradient(135deg, #e91e63 0%, #c2185b 100%)', color: 'white' }}>
                 <CardContent sx={{ p: 4 }}>
                   <Typography variant="h4" sx={{ fontWeight: 700, mb: 2 }}>
-                    👩🔬 Prix Spécial Femme
+                    🔬 Prix Spécial Femme
                   </Typography>
                   <Typography variant="h5" sx={{ mb: 2 }}>
                     2 500 000 FCFA
@@ -132,7 +132,7 @@ export default function HomeExcellence() {
       <Box sx={{ py: 6, px: 3, bgcolor: '#f8f9fa' }}>
         <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
           <Typography variant="h3" sx={{ textAlign: 'center', mb: 4, color: '#1a5f3f', fontWeight: 700 }}>
-            📚 Les 8 Domaines
+            📚 Les différent Domaines
           </Typography>
           <Grid container spacing={3}>
             {domaines.map((domaine, index) => (
@@ -157,7 +157,7 @@ export default function HomeExcellence() {
       <Box sx={{ py: 6, px: 3, bgcolor: 'white' }}>
         <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
           <Typography variant="h3" sx={{ textAlign: 'center', mb: 4, color: '#1a5f3f', fontWeight: 700 }}>
-            🎯 Les 5 Volets
+            🎯 Les différents Volets
           </Typography>
           <Grid container spacing={3}>
             {[

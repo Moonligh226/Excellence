@@ -11,16 +11,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
-/**
- * Contrôleur principal pour la création d'un dossier complet.
- *
- * Route : POST /api/dossiers-complet
- * Content-Type : multipart/form-data
- *
- * Reçoit en une seule requête :
- *  - tous les champs texte du candidat et du dossier
- *  - tous les fichiers uploadés (quittance, CV, photo, etc.)
- */
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "http://localhost:3000")
@@ -35,7 +25,7 @@ public class DossierCompletController {
     @PostMapping("/dossiers-complet")
     public ResponseEntity<?> createComplet(
 
-            /* ── Informations candidat ── */
+            /*  Informations candidat */
             @RequestParam("nom")                              String nom,
             @RequestParam("prenom")                           String prenom,
             @RequestParam(value = "sexe",           required = false) String sexe,
@@ -45,26 +35,26 @@ public class DossierCompletController {
             @RequestParam(value = "telephone",      required = false) String telephone,
             @RequestParam(value = "adresse",        required = false) String adresse,
 
-            /* ── Pièce d'identité ── */
+            /* Pièce d'identité */
             @RequestParam("typePiece")                        String typePiece,
             @RequestParam("numeroPiece")                      String numeroPiece,
             @RequestParam(value = "dateExpiration", required = false) String dateExpiration,
 
-            /* ── Candidature ── */
+            /* Candidature */
             @RequestParam(value = "typeCandidature", required = false) String typeCandidature,
             @RequestParam(value = "domaine",         required = false) String domaine,
             @RequestParam(value = "volet",           required = false) String volet,
             @RequestParam(value = "titreOeuvre",     required = false) String titreOeuvre,
             @RequestParam(value = "datePublication", required = false) String datePublication,
 
-            /* ── Documents écrits ── */
+            /*  Documents écrits */
             @RequestParam(value = "resume",          required = false) String resume,
             @RequestParam(value = "lettreMotivation",required = false) String lettreMotivation,
 
-            /* ── Publications (JSON) ── */
+            /* Publications */
             @RequestParam(value = "publications",    required = false) String publications,
 
-            /* ── Fichiers uploadés ── */
+            /*  Fichiers uploadés */
             @RequestParam(value = "fiche",                      required = false) MultipartFile fiche,
             @RequestParam(value = "ficheCandidatureSignee",     required = false) MultipartFile ficheCandidatureSignee,
             @RequestParam(value = "quittance",                  required = false) MultipartFile quittance,
@@ -78,7 +68,7 @@ public class DossierCompletController {
 
     ) {
         try {
-            /* ── 1. Création du Candidat ── */
+            /* 1. Création du Candidat  */
             Candidat candidat = new Candidat();
             candidat.setNom(nom);
             candidat.setPrenom(prenom);
@@ -95,7 +85,7 @@ public class DossierCompletController {
                 candidat.setDateNaissance(LocalDate.parse(dateNaissance));
             }
 
-            /* ── 2. Création du Dossier ── */
+            /* 2. Création du Dossier */
             Dossier dossier = new Dossier();
             dossier.setCandidat(candidat);
             dossier.setTypeCandidature(typeCandidature);
@@ -113,7 +103,7 @@ public class DossierCompletController {
                 dossier.setDatePublication(LocalDate.parse(datePublication));
             }
 
-            /* ── 3. Stockage des fichiers ── */
+            /* 3. Stockage des fichiers  */
             if (isPresent(fiche))                    dossier.setFicheIdentite(fileStorageService.storeFile(fiche));
             if (isPresent(ficheCandidatureSignee))   dossier.setFicheCandidatureSignee(fileStorageService.storeFile(ficheCandidatureSignee));
             if (isPresent(quittance))                dossier.setQuittance(fileStorageService.storeFile(quittance));
@@ -125,7 +115,7 @@ public class DossierCompletController {
             if (isPresent(photo))                    dossier.setPhoto(fileStorageService.storeFile(photo));
             if (isPresent(attestationParticipation)) dossier.setAttestationParticipation(fileStorageService.storeFile(attestationParticipation));
 
-            /* ── 4. Sauvegarde (cascade → Candidat sauvegardé aussi) ── */
+            /* 4. Sauvegarde */
             Dossier saved = dossierRepository.save(dossier);
             return ResponseEntity.ok(saved);
 
@@ -135,7 +125,7 @@ public class DossierCompletController {
         }
     }
 
-    /** Vérifie qu'un fichier est réellement présent et non vide. */
+    /* Verifie qu'un fichier est present */
     private boolean isPresent(MultipartFile file) {
         return file != null && !file.isEmpty();
     }

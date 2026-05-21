@@ -6,14 +6,6 @@ import lombok.Data;
 
 import java.time.LocalDate;
 
-/**
- * Entité Dossier — version mise à jour.
- *
- * Changements par rapport à l'ancienne version :
- *  - typePrix supprimé (plus dans le formulaire)
- *  - tous les chemins de fichiers uploadés présents en colonnes
- *  - champ publications (JSON) pour la liste des publications
- */
 @Entity
 @Data
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -23,7 +15,7 @@ public class Dossier {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /* ─────────── Candidature ─────────── */
+    /*  Candidature  */
     private String typeCandidature;   // Individuelle / Equipe
     private String domaine;
     private String volet;
@@ -36,11 +28,11 @@ public class Dossier {
     @Column(length = 5000)
     private String lettreMotivation;
 
-    /* ─────────── Publications (stockées en JSON) ─────────── */
+    /* Publications */
     @Column(columnDefinition = "TEXT")
     private String publications;      // tableau JSON : [{libelle, url, annee}]
 
-    /* ─────────── Fichiers uploadés (chemins relatifs) ─────────── */
+    /*  Fichiers uploadés (URL) */
     private String ficheIdentite;           // photocopie pièce d'identité
     private String ficheCandidatureSignee;  // fiche de candidature signée
     private String quittance;              // quittance de paiement
@@ -52,14 +44,14 @@ public class Dossier {
     private String photo;                 // photo d'identité
     private String attestationParticipation; // attestation de participation
 
-    /* ─────────── Statut & Paiement ─────────── */
+    /* Statut & Paiement  */
     private String statut = "BROUILLON"; // BROUILLON, SOUMIS, PAYE, EN_EVALUATION, ACCEPTE, REFUSE
     private Boolean paiementEffectue  = false;
     private String  referenceTransaction;
     private LocalDate datePaiement;
     private LocalDate dateDepot;
 
-    /* ─────────── Relation ─────────── */
+    /*  Relation  */
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "candidat_id")
     private Candidat candidat;

@@ -8,7 +8,7 @@ export default function Navbar({ setPage }) {
       <Toolbar>
         <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
           <Typography variant="h6" className="navbar-brand">
-            <span className="flag-icon">🇧🇫</span>
+            <span className="flag-icon">BF</span>
             Prix d'Excellence
           </Typography>
         </Box>

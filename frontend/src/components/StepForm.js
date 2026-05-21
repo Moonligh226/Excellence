@@ -38,7 +38,7 @@ export default function StepForm({ open, setOpen }) {
     resume: "", diplome: "", certification: "", experience: ""
   });
 
-  // 🔥 HANDLE CHANGE CORRECT
+  //Handle change
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -51,7 +51,7 @@ export default function StepForm({ open, setOpen }) {
 
     setFormData((prev) => ({
       ...prev,
-      [name]: files[0], // on récupère le fichier
+      [name]: files[0], // récupère le fichier
     }));
   };
 
@@ -86,13 +86,13 @@ export default function StepForm({ open, setOpen }) {
 
   const back = () => setActiveStep(prev => prev - 1);
 
-  // 🔥 SUBMIT
+  //  Soumission
   const submit = async () => {
     try {
-      // Créer un FormData pour envoyer les fichiers
+      // Crée un FormData pour envoyer les fichiers
       const formDataToSend = new FormData();
       
-      // Ajouter tous les champs texte
+      // Ajoute tous les champs texte
       formDataToSend.append('nom', formData.nom);
       formDataToSend.append('prenom', formData.prenom);
       formDataToSend.append('sexe', formData.sexe || '');
@@ -114,7 +114,7 @@ export default function StepForm({ open, setOpen }) {
       formDataToSend.append('certification', formData.certification || '');
       formDataToSend.append('experience', formData.experience || '');
 
-      // Ajouter les fichiers s'ils existent
+      // Ajoute les fichiers s'ils existent
       if (formData.fiche) formDataToSend.append('fiche', formData.fiche);
       if (formData.attestationAdmin) formDataToSend.append('attestationAdmin', formData.attestationAdmin);
       if (formData.lettreReco) formDataToSend.append('lettreReco', formData.lettreReco);
@@ -152,7 +152,7 @@ export default function StepForm({ open, setOpen }) {
     <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="md">
       <div style={{ padding: 30 }}>
 
-        {/* 🔥 STEPPER */}
+        {/* ETAPEs */}
         <Stepper activeStep={activeStep}>
           {steps.map((s) => (
             <Step key={s.label}>

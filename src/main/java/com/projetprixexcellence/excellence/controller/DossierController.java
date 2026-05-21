@@ -43,7 +43,6 @@ public class DossierController {
             dossier.setVolet(request.getVolet());
             dossier.setTitreOeuvre(request.getTitreOeuvre());
             dossier.setResume(request.getResume());
-            // Les champs diplome, certification et experience sont maintenant gérés via l'API /api/formations
             dossier.setCandidat(candidat);
 
             Dossier saved = service.create(dossier);
